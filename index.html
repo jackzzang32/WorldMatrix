@@ -158,6 +158,23 @@
             <div class="inner">
               <div class="chips" id="chips"></div>
               <button class="textbutton" data-dialog="genreHelp">분석 기준 및 한계 ↗</button>
+              <section class="occupations" aria-labelledby="occupationHeading">
+                <div class="occupation-heading">
+                  <h3 id="occupationHeading">추천 직업군</h3>
+                  <button id="occupationButton" class="textbutton" data-dialog="occupationDialog" aria-haspopup="dialog">
+                    추천 이유 보기 ↗
+                  </button>
+                </div>
+                <dl id="occupationList"></dl>
+              </section>
+              <dialog id="occupationDialog" aria-labelledby="occupationTitle">
+                <div class="dialoghead">
+                  <h2 id="occupationTitle">추천 직업군과 이유</h2>
+                  <button data-close>닫기</button>
+                </div>
+                <p>장르와 설정을 바탕으로 고른 창작용 예시입니다. 세계관에 맞게 직업의 이름과 역할을 바꿔 보세요.</p>
+                <div id="occupationDetails"></div>
+              </dialog>
               <dialog id="genreHelp">
                 <div class="dialoghead">
                   <h2>분석 기준 및 한계</h2>

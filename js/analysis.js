@@ -1,4 +1,5 @@
 import { axes, level, toneLabels } from './parameters.js';
+import { recommendOccupations } from './occupations.js';
 import { genres, themeDefs } from './genres.js';
 
 // Match V0.4: compare unrounded scores. Ties retain the original profile order.
@@ -45,5 +46,14 @@ export function analyze({ values, tone, context }) {
     .filter(Boolean)
     .join(' · ');
   if (toneLabels[tone]) traits.push(toneLabels[tone]);
-  return { scores, themes, traits, title, detail, why: explainMatch(values, scores[0]) };
+  const occupations = recommendOccupations(values, tone, scores[0], themes);
+  return {
+    scores,
+    themes,
+    traits,
+    title,
+    detail,
+    occupations,
+    why: explainMatch(values, scores[0]),
+  };
 }

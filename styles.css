@@ -1214,3 +1214,72 @@ dialog .ranklist {
     padding: 10px 14px;
   }
 }
+
+/* Occupations in the world profile */
+.occupations {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 9px;
+}
+.occupation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.occupation-heading h3,
+#occupationDetails h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.occupation-heading button {
+  margin-top: 0;
+}
+#occupationList {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  word-break: keep-all;
+}
+#occupationList dt {
+  color: var(--accent);
+  font-weight: 600;
+}
+#occupationList dd {
+  margin: 0;
+  color: #cdd5e1;
+}
+#occupationDetails section {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+#occupationDetails .small {
+  display: block;
+  color: var(--accent2);
+}
+#occupationDetails h3 {
+  display: inline-block;
+  margin: 5px 10px 0 0;
+  color: var(--accent);
+}
+#occupationDetails p {
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+@media (min-width: 1100px) and (max-height: 899px) {
+  .occupations {
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+  .occupation-heading h3 {
+    font-size: 12px;
+  }
+  #occupationList {
+    font-size: 11px;
+    gap: 3px 10px;
+    margin-top: 4px;
+  }
+}

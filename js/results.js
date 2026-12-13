@@ -38,7 +38,29 @@ export function showAll({ scores, themes }) {
   $('rankDialog').showModal();
 }
 
-export function renderResults(values, { scores, traits, title, detail, why }) {
+function renderOccupations(occupations) {
+  $('occupationButton').textContent =
+    occupations.length > 3 ? `전체 ${occupations.length}개 · 추천 이유 ↗` : '추천 이유 보기 ↗';
+  $('occupationList').replaceChildren(
+    ...occupations
+      .slice(0, 3)
+      .flatMap(({ name, roles }) => [el('dt', '', name), el('dd', '', roles.join(' · '))]),
+  );
+  $('occupationDetails').replaceChildren(
+    ...occupations.map(({ name, roles, basis, reason }) => {
+      const item = el('section');
+      item.append(
+        el('span', 'small', basis),
+        el('h3', '', name),
+        el('strong', '', roles.join(' · ')),
+        el('p', '', reason),
+      );
+      return item;
+    }),
+  );
+}
+
+export function renderResults(values, { scores, traits, title, detail, why, occupations }) {
   const best = scores[0];
   $('best').textContent = best.name;
   $('bestEn').textContent = best.en;
@@ -56,5 +78,6 @@ export function renderResults(values, { scores, traits, title, detail, why }) {
     (best.s - scores[1].s < 3 ? '상위 후보 간 차이 작음' : '점수는 참고용 후보');
   $('compoundTitle').textContent = $('compoundTitle').title = title;
   $('compoundDetail').textContent = $('compoundDetail').title = detail;
+  renderOccupations(occupations);
   $('chips').replaceChildren(...traits.map((trait) => el('span', 'chip', trait)));
 }

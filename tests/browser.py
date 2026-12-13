@@ -197,7 +197,11 @@ class WorldMatrix(unittest.TestCase):
         expect(old.locator("#project")).to_have_value("은빛 도시 2")
         p.click("#copy")
         expect(p.locator("#status")).to_contain_text("복사했습니다")
-        self.assertEqual(p.evaluate("navigator.clipboard.readText()"), old.evaluate("report()"))
+        original, heading, jobs = p.evaluate("navigator.clipboard.readText()").partition("\n\n추천 직업군\n")
+        self.assertEqual(original, old.evaluate("report()"))
+        self.assertTrue(heading)
+        self.assertIn("천문 관측자", jobs)
+        expect(p.locator("#occupationList")).to_contain_text("천문 관측자")
         for source, target in [(old, p), (p, old)]:
             with source.expect_download() as download:
                 source.click("#export")
@@ -210,6 +214,36 @@ class WorldMatrix(unittest.TestCase):
             expect(target.locator("#status")).to_have_text("프로젝트를 가져왔습니다.")
             expect(target.locator("#reason-space-tech")).to_have_value("별의 문")
             expect(target.locator("#compoundTitle")).to_contain_text("코스믹 호러")
+            if target is p:
+                expect(target.locator("#occupationList")).to_contain_text("천문 관측자")
+
+    def test_occupations(self):
+        p = self.page
+        summary = p.locator("#occupationList")
+        expect(summary.locator("dt")).to_have_count(3)
+        expect(summary).to_contain_text("룬 조각가")
+        expect(summary).to_contain_text("차원문 관리인")
+        p.locator("#range2").press("Home")
+        expect(summary).to_contain_text("수공업")
+        expect(summary).not_to_contain_text("차원문 관리인")
+        p.locator("#presets button").nth(4).click()
+        expect(summary).to_contain_text("의체 정비사")
+        p.click("#contextButton")
+        p.check('input[value="dystopia"]')
+        p.check('input[value="alternate"]')
+        p.click("#contextDialog [data-close]")
+        expect(summary).to_contain_text("검열관")
+        expect(p.locator("#occupationButton")).to_contain_text("전체 4개")
+        p.click('[data-dialog="occupationDialog"]')
+        details = p.locator("#occupationDetails")
+        expect(details.locator("section")).to_have_count(4)
+        expect(details).to_contain_text("대체역사")
+        expect(details).to_contain_text("사료 수집가")
+        expect(details).to_contain_text("권력이 정보의 유통을 제한")
+        p.click("#occupationDialog [data-close]")
+        p.click("#reset")
+        expect(summary).not_to_contain_text("검열관")
+        expect(summary).not_to_contain_text("의체 정비사")
 
     def test_invalid_import_keeps_project(self):
         p = self.page

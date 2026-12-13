@@ -2,7 +2,10 @@ import { axes, level, toneLabels } from './parameters.js';
 import { contextLabels } from './genres.js';
 import { activeRules, reviewStatus } from './consistency.js';
 
-export function report({ name, values, tone, context, explanations }, { scores, title, detail }) {
+export function report(
+  { name, values, tone, context, explanations },
+  { scores, title, detail, occupations },
+) {
   const checks = activeRules(values).map((rule) => {
     const explanation = explanations[rule.id]?.trim();
     return [
@@ -24,5 +27,8 @@ export function report({ name, values, tone, context, explanations }, { scores, 
     '',
     '개연성 검토 (규칙 기반, 모순 확정 아님)',
     checks.join('\n\n') || '현재 규칙에서 검토 신호 없음',
+    '',
+    '추천 직업군',
+    ...occupations.map(({ name, roles, reason }) => `${name}: ${roles.join(' · ')} — ${reason}`),
   ].join('\n');
 }

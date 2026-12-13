@@ -137,3 +137,50 @@ test('reject malformed projects before changing editor state', () => {
   ])
     assert.throws(() => readProject({ ...current, ...patch }));
 });
+
+test('all numeric profiles suggest three distinct groups with six roles and reasons', () => {
+  for (const genre of genres) {
+    const { occupations } = analyze({ values: genre.p, tone: 'none', context: new Set() });
+    assert.equal(occupations[0].basis, genre.name);
+    assert.equal(occupations.length, 3);
+    assert.equal(new Set(occupations.map((job) => job.name)).size, 3);
+    assert.equal(new Set(occupations.flatMap((job) => job.roles)).size, 6);
+    for (const job of occupations) {
+      assert.ok(job.name && job.basis && job.reason);
+      assert.equal(job.roles.length, 2);
+      assert.ok(job.roles.every((role) => role.length > 0));
+    }
+  }
+});
+
+test('suggest jobs for every matching theme and respect existing theme thresholds', () => {
+  const context = new Set(themeDefs.map((theme) => theme.id));
+  const values = [35, 50, 50, 60, 50, 50, 50, 50];
+  const { occupations } = analyze({ values, context, tone: 'dark' });
+  assert.deepEqual(
+    occupations.slice(2).map((job) => job.basis),
+    themeDefs.map((theme) => theme.name),
+  );
+  assert.ok(occupations.every((job) => job.reason && job.roles.length === 2));
+  const below = analyze({ values: [34, 50, 50, 59, 50, 50, 50, 50], context, tone: 'none' });
+  assert.deepEqual(
+    below.occupations.slice(2).map((job) => job.basis),
+    below.themes.map((t) => t.name),
+  );
+});
+
+test('jobs respond to the world within a genre without influencing rankings', () => {
+  const world = { values: initialValues, tone: 'none', context: new Set() };
+  const initial = analyze(world);
+  assert.deepEqual(
+    initial.occupations.map((job) => job.name),
+    ['마법 공예', '차원 이동', '종교·순례'],
+  );
+  const local = analyze({ ...world, values: [62, 30, 40, 30, 40, 65, 65, 60] });
+  assert.equal(local.scores[0].name, initial.scores[0].name);
+  assert.equal(local.occupations[1].name, '수공업');
+  const hopeful = analyze({ ...world, tone: 'hopeful' });
+  assert.equal(hopeful.occupations[2].name, '재건·교육');
+  assert.deepEqual(hopeful.scores, initial.scores);
+  assert.equal(analyze({ ...world, tone: 'dark' }).occupations[2].name, '저주·정화');
+});
