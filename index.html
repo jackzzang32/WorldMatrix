@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WORLDMATRIX — Worldbuilding Spectrum</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M20 2 36 11v18L20 38 4 29V11Z"
+              fill="none"
+              stroke="#a9a0f5"
+              stroke-width="1.7"
+            />
+            <path
+              d="m20 2 0 36M4 11l32 18M36 11 4 29M4 11l16 9 16-9M4 29l16-9 16 9"
+              stroke="#a9a0f5"
+              stroke-opacity=".55"
+              fill="none"
+            />
+            <circle cx="20" cy="20" r="4" fill="#a9a0f5" />
+          </svg>
+          <div>
+            <strong>WORLDMATRIX</strong>
+            <small>WORLDBUILDING SPECTRUM</small>
+          </div>
+          <span class="version">V0.4</span>
+        </div>
+        <div class="actions">
+          <button id="save">저장</button>
+          <button id="load">불러오기</button>
+          <button id="import">JSON 가져오기</button>
+          <button id="export" class="primary">JSON 내보내기</button>
+          <input id="file" type="file" accept=".json,application/json" />
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">01 / WORLD CLASSIFICATION</div>
+          <h1>세계관 스펙트럼 분석기</h1>
+          <p>
+            세계를 구성하는 8가지 변수를 조절하고, 가까운 장르와 설정 간 충돌 가능성을 확인하세요.
+          </p>
+        </div>
+        <div class="project">
+          <label for="project">프로젝트 이름</label>
+          <input type="text" id="project" maxlength="100" value="나의 세계관" />
+        </div>
+      </section>
+      <div class="layout">
+        <section class="panel parameters">
+          <div class="panelhead">
+            <div>
+              <h2>세계관 변수</h2>
+              <p>WORLD PARAMETERS · 0–100</p>
+            </div>
+            <button id="reset">↺ 초기화</button>
+          </div>
+          <div class="inner">
+            <div class="small">프리셋으로 시작하기</div>
+            <div id="presets" class="presets"></div>
+            <div id="axes"></div>
+            <div class="tone">
+              <label for="tone">분위기 / Tone (선택)</label>
+              <select id="tone">
+                <option value="none">지정하지 않음</option>
+                <option value="heroic">영웅적 · 서사적</option>
+                <option value="dark">암울함 · 비극적</option>
+                <option value="horror">공포 · 불가해함</option>
+                <option value="hopeful">희망적 · 이상적</option>
+              </select>
+              <button class="textbutton" data-dialog="contextDialog" id="contextButton">
+                세부 장르 단서 (선택) ↗
+              </button>
+              <p class="notes">
+                분위기는 복합 장르에 반영됩니다. 수치는 성향이며 우열을 뜻하지 않습니다.
+              </p>
+            </div>
+          </div>
+        </section>
+        <div class="result">
+          <section class="panel graphpanel">
+            <div class="overview">
+              <div class="analysis-label">
+                <span class="dot"></span>
+                LIVE ANALYSIS · 실시간 분석
+              </div>
+              <div class="hero">
+                <div>
+                  <div class="small">가장 가까운 수치 장르 후보</div>
+                  <h2 id="best"></h2>
+                  <div class="english" id="bestEn"></div>
+                </div>
+                <div class="scorebox">
+                  <div class="score" id="bestScore"></div>
+                  <div class="small">기준 프로필 유사도</div>
+                </div>
+              </div>
+              <p class="explain" id="bestDesc"></p>
+            </div>
+            <svg
+              id="radar"
+              class="radar"
+              viewBox="0 0 440 310"
+              role="img"
+              aria-label="8개 세계관 요소와 최상위 장르의 기준값 비교"
+            ></svg>
+            <div class="legend">
+              <span>
+                <i class="swatch"></i>
+                나의 세계관
+              </span>
+              <span>
+                <i class="swatch ref"></i>
+                최상위 장르 기준값
+              </span>
+            </div>
+            <div class="inner">
+              <div class="why" id="why"></div>
+              <div class="compound">
+                <div class="small">복합 세계관 해석</div>
+                <strong id="compoundTitle"></strong>
+                <div id="compoundDetail" class="compound-detail"></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel rankpanel">
+            <div class="panelhead">
+              <div>
+                <h2>장르 유사도</h2>
+                <p>GENRE MATCH · 가중 거리 기반</p>
+              </div>
+              <button id="toggle">전체 보기</button>
+            </div>
+            <div class="inner">
+              <div id="ranks" class="ranklist"></div>
+              <p class="notes" id="rankNote"></p>
+            </div>
+          </section>
+        </div>
+        <aside class="side">
+          <section class="panel featurepanel">
+            <div class="panelhead">
+              <div>
+                <h2>세계관 특징</h2>
+                <p>WORLD PROFILE</p>
+              </div>
+              <button id="copy">결과 복사</button>
+            </div>
+            <div class="inner">
+              <div class="chips" id="chips"></div>
+              <button class="textbutton" data-dialog="genreHelp">분석 기준 및 한계 ↗</button>
+              <dialog id="genreHelp">
+                <div class="dialoghead">
+                  <h2>분석 기준 및 한계</h2>
+                  <button data-close>닫기</button>
+                </div>
+                <p>
+                  장르별 예시 프로필과 사용자의 수치를 가중 유클리드 거리로 비교합니다. 유사도 = 100
+                  − √(Σ가중치×차이² / Σ가중치). 장르별 중요도가 다르며, 종교와 가치관 등 장르의 필수
+                  조건이 아닌 요소에는 낮거나 0의 가중치를 사용합니다.
+                </p>
+                <p>
+                  초기 프로필은 창작용 휴리스틱으로, 학술적으로 검증된 기준이 아닙니다. 유사도는
+                  확률이 아니며 총합이 100%가 될 필요가 없습니다. 30개 수치 프로필은 기준값과의
+                  거리로 비교하고, 10개 주제 장르는 분위기와 선택한 단서로 별도 판정합니다. 수치
+                  프로필만으로 특정 기술·역사·서사 조건이 충족되는지 알 수 없으므로 순위는 후보이며,
+                  복합 해석은 독립적인 시대·사회 키워드와 주제 장르를 조합합니다. 장르 점수는
+                  개연성이나 완성도를 판정하지 않습니다.
+                </p>
+              </dialog>
+            </div>
+          </section>
+          <section class="panel" id="consistency">
+            <div class="panelhead">
+              <div>
+                <h2>개연성 및 설정 충돌 검토</h2>
+                <p>CONSISTENCY CHECK · 실시간 규칙 분석</p>
+              </div>
+            </div>
+            <div class="inner">
+              <p class="check-intro">
+                설정값 사이에서 설명이 필요할 수 있는 조합을 찾습니다. 장르 유사도와 별개이며,
+                비현실적 설정이나 가치관 차이만으로 오류를 판정하지 않습니다.
+              </p>
+              <div class="consistency-summary" aria-live="polite">
+                <div class="cstat priority">
+                  <b id="priorityCount">0</b>
+                  <span>우선 검토</span>
+                </div>
+                <div class="cstat context">
+                  <b id="contextCount">0</b>
+                  <span>설정 보완</span>
+                </div>
+                <div class="cstat documented">
+                  <b id="documentedCount">0</b>
+                  <span>설명 기록</span>
+                </div>
+              </div>
+              <div class="checknav" id="checknav" hidden>
+                <button id="prevCheck" aria-label="이전 검토 항목">‹</button>
+                <span id="checkPosition" aria-live="polite"></span>
+                <button id="nextCheck" aria-label="다음 검토 항목">›</button>
+              </div>
+              <div id="checks" class="checks"></div>
+              <button class="textbutton" data-dialog="checkHelp">검토 기준 및 한계 ↗</button>
+              <dialog id="checkHelp">
+                <div class="dialoghead">
+                  <h2>검토 기준 및 한계</h2>
+                  <button data-close>닫기</button>
+                </div>
+                <p>
+                  8개 수치에 적용하는 예시 규칙 기반 분석입니다. 검토 항목은 모순 확정이 아닌
+                  질문이며, 기록한 설명은 자동 검증하지 않습니다. 수치만으로 사실적·논리적 모순을
+                  확정할 수 없으므로 개연성 점수는 산출하지 않습니다. 값이 바뀌어도 설명은
+                  유지되므로 기존 설명도 다시 검토하세요.
+                </p>
+              </dialog>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <div class="footer">
+        <span>WORLDMATRIX / PROTOTYPE 0.4</span>
+        <span>브라우저에서 분석 · AI API 미사용 · 저장은 현재 브라우저에 한정</span>
+      </div>
+    </main>
+    <dialog id="rankDialog">
+      <div class="dialoghead">
+        <h2>전체 장르 유사도</h2>
+        <button data-close>닫기</button>
+      </div>
+      <p>
+        수치 기반 후보 30개 · 주제 기반 장르 10개
+        <br />
+        백분율은 기준 프로필과의 유사도이며 확률이 아닙니다.
+      </p>
+      <div class="ranklist" id="allRanks"></div>
+      <h3>주제 기반 장르</h3>
+      <div id="allThemes"></div>
+    </dialog>
+    <dialog id="contextDialog">
+      <div class="dialoghead">
+        <h2>세부 장르 단서</h2>
+        <button data-close>완료</button>
+      </div>
+      <p>
+        실제 세계관에 해당하는 설정만 선택하세요. 선택하지 않으면 알 수 없는 설정으로 취급합니다.
+        수치 순위와 별개로 복합 결과에 반영됩니다.
+      </p>
+      <div id="contextOptions"></div>
+    </dialog>
+    <div id="status" class="status" role="status" hidden></div>
+  </body>
+</html>
